@@ -14,8 +14,8 @@ export function App() {
 }
 function AuthenticatedApp() {
   const { user, loading, error } = usePortalSession();
-  const [theme,setTheme]=useState(()=>{try{return localStorage.getItem('ttc.portal.theme')||'dark'}catch{return 'dark'}});
-  useEffect(()=>{const value=['light','dark','iceBlue','blueMor'].includes(theme)?theme:'dark';document.documentElement.dataset.portalTheme=value;try{localStorage.setItem('ttc.portal.theme',value)}catch{};return()=>{delete document.documentElement.dataset.portalTheme}},[theme]);
+  const [theme,setTheme]=useState(()=>{try{const v=localStorage.getItem('ttc.portal.theme');return v&&['light','dark','iceBlue','blueMor'].includes(v)?v:'dark'}catch{return 'dark'}});
+  useEffect(()=>{document.documentElement.dataset.portalTheme=theme;try{localStorage.setItem('ttc.portal.theme',theme)}catch{};return()=>{delete document.documentElement.dataset.portalTheme}},[theme]);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState(false);
   async function signOut() {
