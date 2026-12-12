@@ -36,6 +36,7 @@ export function Dashboard({ data, onRefresh }: { data: PortalProfile; onRefresh:
   const detailRef=useRef<HTMLDialogElement>(null);
   useEffect(()=>{const dialog=detailRef.current;if(dialog&&selectedId&&!dialog.open)dialog.showModal();return()=>{if(dialog?.open)dialog.close()}},[selectedId]);
   const resource = safeResourceUrl(selectedTask?.resource_url);
+  const closeDetail=()=>{const url=new URL(window.location.href);url.searchParams.delete('task');window.location.replace(url.pathname+url.search);};
   const completeAngle = stats.total ? stats.complete / stats.total * 360 : 0;
   const overdueAngle = stats.total ? stats.overdue / stats.total * 360 : 0;
   const soon = data.tasks.filter(task => ['urgent', 'soon'].includes(taskTiming(task, now).kind)).length;
@@ -65,9 +66,9 @@ export function Dashboard({ data, onRefresh }: { data: PortalProfile; onRefresh:
         <label className="motion-control"><input type="checkbox" checked={motion} onChange={event => setMotion(event.target.checked)} />Uyarı animasyonlarını göster</label>
       </section>
     </div>
-    {selectedId && <dialog ref={detailRef} className="card detail-card task-detail-dialog" aria-label="Görev detayı" onCancel={event=>{event.preventDefault();window.location.replace('/')}}>
-      <a href="/" className="small detail-close">← Görev listesine dön</a>
-      {selectedTask ? <><h2>{selectedTask.title}</h2><TaskBadge task={selectedTask} now={now} /><p className="task-description">{selectedTask.description || 'Bu görev için açıklama eklenmemiş.'}</p><p className="small muted">Son tarih: {formatTaskDate(selectedTask.deadline)} · İstanbul</p>{resource && <p><a className="task-link" href={resource} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Görev / anket bağlantısını aç ↗</a></p>}<TaskDelivery key={selectedTask.id+":"+selectedTask.status} task={selectedTask} onRefresh={onRefresh} /><TaskContributors taskId={selectedTask.id} rpc={contributorRpc}/></>
+    {selectedId && <dialog ref={detailRef} className="card detail-card task-detail-dialog" aria-label="Görev detayı" onCancel={event=>{event.preventDefault();closeDetail()}}>
+      <div style={{display:"flex",justifyContent:"flex-end"}}><button type="button" aria-label="Görev detayını kapat" onClick={closeDetail}>×</button></div>
+      {selectedTask ? <><h2>{selectedTask.title}</h2><TaskBadge task={selectedTask} now={now} /><p className="small muted">Puan: {selectedTask.points??0} · Tür: {selectedTask.task_kind?{general:'Genel',bug:'Bug',enhancement:'Geliştirme',research:'Araştırma'}[selectedTask.task_kind]:'—'} · Atanan: {data.member.name}</p><p className="task-description">{selectedTask.description || 'Bu görev için açıklama eklenmemiş.'}</p><p className="small muted">Son tarih: {formatTaskDate(selectedTask.deadline)} · İstanbul</p>{resource && <p><a className="task-link" href={resource} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Görev çalışma bağlantısını aç ↗</a></p>}<TaskDelivery key={selectedTask.id+":"+selectedTask.status} task={selectedTask} onRefresh={onRefresh} /><TaskContributors taskId={selectedTask.id} rpc={contributorRpc}/></>
         : <><h2>Görev bulunamadı</h2><p>Bu görev size atanmamış veya artık mevcut değil.</p></>}
     </dialog>}
     <div className="task-toolbar"><div><p className="eyebrow">GÖREVLERİM</p><h2>Yapılacaklar ve tamamlananlar</h2></div><label className="search-label"><span className="sr-only">Görevlerimde ara</span><input type="search" placeholder="Görevlerimde ara…" value={search} onChange={event => setSearch(event.target.value)} /></label></div>
