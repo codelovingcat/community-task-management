@@ -10,7 +10,7 @@ import {
   Mail, 
   Briefcase, 
   LogOut, 
-  Settings,
+
   Shield,
   Calendar,
 } from 'lucide-react';
@@ -152,18 +152,6 @@ export const ProfilePopup: React.FC<ProfilePopupProps> = ({ onClose }) => {
         </button>
 
         <MailDashboardLink user={user} origin={import.meta.env.VITE_MAIL_DASHBOARD_URL} />
-
-        {/* Settings Button */}
-        <button
-          onClick={() => {
-            onClose();
-            navigate('/ayarlar');
-          }}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-[var(--text-primary)] hover:bg-white/[0.04] transition-colors"
-        >
-          <Settings className="h-4 w-4" />
-          <span>Ayarlar</span>
-        </button>
 
         {/* Sign Out Button */}
         <button
