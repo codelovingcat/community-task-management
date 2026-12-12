@@ -35,6 +35,9 @@ const iconOptions: Array<{ key: string; label: string }> = [
 
 export const CommunitySettingsPage: React.FC = () => {
   const [loading, setLoading] = useState(true)
+  const [saving,setSaving]=useState(false)
+  const [saveMessage,setSaveMessage]=useState('')
+  const [saveError,setSaveError]=useState(false)
   const [menuItems, setMenuItemsState] = useState<MenuItem[]>([])
 
   // sidebar header form
@@ -74,6 +77,8 @@ export const CommunitySettingsPage: React.FC = () => {
         setDashboardTitle(s.dashboard_title || '')
         setDashboardSubtitle(s.dashboard_subtitle || '')
         setMenuItemsState(items)
+      } catch {
+        setSaveError(true);setSaveMessage('Ayarlar yüklenemedi. Sayfayı yenileyin.')
       } finally {
         setLoading(false)
       }
@@ -82,13 +87,16 @@ export const CommunitySettingsPage: React.FC = () => {
   }, [])
 
   const handleSaveSettings = async () => {
-    await upsertCommunitySettings({
+    if(saving)return
+    setSaving(true);setSaveError(false);setSaveMessage('')
+    try { await upsertCommunitySettings({
       logo_url: logoUrl.trim(),
       app_name: appName.trim(),
       app_subtitle: appSubtitle.trim(),
       dashboard_title: dashboardTitle.trim(),
       dashboard_subtitle: dashboardSubtitle.trim(),
-    })
+    });setSaveMessage('Ayarlar kaydedildi.')
+    } catch {setSaveError(true);setSaveMessage('Ayarlar kaydedilemedi. Yetkinizi ve bağlantınızı kontrol edin.')} finally {setSaving(false)}
   }
 
   const startEditMenu = (item: MenuItem) => {
@@ -160,13 +168,14 @@ export const CommunitySettingsPage: React.FC = () => {
         <p className="mt-1 text-sm text-silver-600">Logo, başlıklar ve sol menü öğelerini yönet.</p>
       </div>
 
+      {saveMessage&&<p role={saveError?'alert':'status'} className="mb-3 text-[var(--text-primary)]">{saveMessage}</p>}
       {/* Settings form */}
-      <div className="mb-8 rounded-2xl border border-wood-600/20 bg-wood-700/20 p-5">
+      <div className="mb-8 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-5">
         <h2 className="text-sm font-semibold text-silver-100 mb-4">Uygulama Ayarları</h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-silver-600 mb-2">Logo URL</label>
+            <label className="block text-xs font-medium text-[var(--text-secondary)] mb-2">Logo URL</label>
             <input
               className="w-full rounded-xl border border-white/[0.10] bg-coal-800/30 px-3 py-2 text-sm text-silver-100 outline-none focus:border-ice-400/50"
               value={logoUrl}
@@ -175,7 +184,7 @@ export const CommunitySettingsPage: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-silver-600 mb-2">App Name</label>
+            <label className="block text-xs font-medium text-[var(--text-secondary)] mb-2">App Name</label>
             <input
               className="w-full rounded-xl border border-white/[0.10] bg-coal-800/30 px-3 py-2 text-sm text-silver-100 outline-none focus:border-ice-400/50"
               value={appName}
@@ -184,7 +193,7 @@ export const CommunitySettingsPage: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-silver-600 mb-2">App Subtitle</label>
+            <label className="block text-xs font-medium text-[var(--text-secondary)] mb-2">App Subtitle</label>
             <input
               className="w-full rounded-xl border border-white/[0.10] bg-coal-800/30 px-3 py-2 text-sm text-silver-100 outline-none focus:border-ice-400/50"
               value={appSubtitle}
@@ -193,7 +202,7 @@ export const CommunitySettingsPage: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-silver-600 mb-2">Dashboard Title</label>
+            <label className="block text-xs font-medium text-[var(--text-secondary)] mb-2">Dashboard Title</label>
             <input
               className="w-full rounded-xl border border-white/[0.10] bg-coal-800/30 px-3 py-2 text-sm text-silver-100 outline-none focus:border-ice-400/50"
               value={dashboardTitle}
@@ -202,7 +211,7 @@ export const CommunitySettingsPage: React.FC = () => {
             />
           </div>
           <div className="md:col-span-2">
-            <label className="block text-xs font-medium text-silver-600 mb-2">Dashboard Subtitle</label>
+            <label className="block text-xs font-medium text-[var(--text-secondary)] mb-2">Dashboard Subtitle</label>
             <input
               className="w-full rounded-xl border border-white/[0.10] bg-coal-800/30 px-3 py-2 text-sm text-silver-100 outline-none focus:border-ice-400/50"
               value={dashboardSubtitle}
@@ -214,11 +223,11 @@ export const CommunitySettingsPage: React.FC = () => {
 
         <div className="mt-5 flex justify-end">
           <button
-            onClick={handleSaveSettings}
+            onClick={handleSaveSettings} disabled={saving}
             className="inline-flex items-center gap-2 rounded-xl bg-ice-400/20 px-4 py-2 text-sm font-medium text-ice-100 hover:bg-ice-400/25 border border-ice-400/30"
           >
             <Save className="h-4 w-4" />
-            Kaydet
+            {saving?'Kaydediliyor…':'Kaydet'}
           </button>
         </div>
       </div>
@@ -239,7 +248,7 @@ export const CommunitySettingsPage: React.FC = () => {
         <div className="mb-5 rounded-xl border border-white/[0.08] bg-coal-800/20 p-4">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
             <div className="md:col-span-1">
-              <label className="block text-xs font-medium text-silver-600 mb-2">Label</label>
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-2">Label</label>
               <input
                 className="w-full rounded-xl border border-white/[0.10] bg-coal-800/30 px-3 py-2 text-sm text-silver-100 outline-none focus:border-ice-400/50"
                 value={menuForm.label}
@@ -247,7 +256,7 @@ export const CommunitySettingsPage: React.FC = () => {
               />
             </div>
             <div className="md:col-span-1">
-              <label className="block text-xs font-medium text-silver-600 mb-2">Path</label>
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-2">Path</label>
               <input
                 className="w-full rounded-xl border border-white/[0.10] bg-coal-800/30 px-3 py-2 text-sm text-silver-100 outline-none focus:border-ice-400/50"
                 value={menuForm.path}
@@ -256,7 +265,7 @@ export const CommunitySettingsPage: React.FC = () => {
               />
             </div>
             <div className="md:col-span-1">
-              <label className="block text-xs font-medium text-silver-600 mb-2">Icon Key</label>
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-2">Icon Key</label>
               <select
                 className="w-full rounded-xl border border-white/[0.10] bg-coal-800/30 px-3 py-2 text-sm text-silver-100 outline-none focus:border-ice-400/50"
                 value={menuForm.icon_key}
@@ -271,7 +280,7 @@ export const CommunitySettingsPage: React.FC = () => {
             </div>
             <div className="md:col-span-1 flex items-end">
               <div className="w-full">
-                <label className="block text-xs font-medium text-silver-600 mb-2">Aktif</label>
+                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-2">Aktif</label>
                 <select
                   className="w-full rounded-xl border border-white/[0.10] bg-coal-800/30 px-3 py-2 text-sm text-silver-100 outline-none focus:border-ice-400/50"
                   value={menuForm.is_active ? 'true' : 'false'}
